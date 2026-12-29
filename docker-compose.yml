@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pachapp
+      POSTGRES_USER: pachapp
+      POSTGRES_PASSWORD: pachapp_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - pachapp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pachapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  household-backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: pachapp
+      DB_USER: pachapp
+      DB_PASSWORD: pachapp_secret
+      PACHAPP_JWT_SECRET: ${PACHAPP_JWT_SECRET:-change-this-secret-in-production-min-32-characters-long}
+      PACHAPP_INTEGRATION_API_KEY: ${PACHAPP_INTEGRATION_API_KEY:-change-this-integration-key-for-friends-modules}
+
+volumes:
+  pachapp_pgdata:

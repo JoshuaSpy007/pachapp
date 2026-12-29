@@ -1,0 +1,131 @@
+@baseUrl = http://localhost:8080
+@apiKey = pachapp-dev-integration-key-change-me
+
+### 1. Health check
+GET {{baseUrl}}/api/v1/public/health
+
+### 2. [Admin] Create Ward 4 (Meppadi Grama Panchayat)
+POST {{baseUrl}}/api/v1/integration/wards
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "code": "MEP-W04",
+  "name": "Ward 4",
+  "localBodyName": "Meppadi Grama Panchayat",
+  "district": "Wayanad",
+  "plasticLimit3mKg": 4.0,
+  "monthlyFeeAmount": 50.0,
+  "supportPhone": "+91 4936 282400",
+  "supportEmail": "support.meppadi@pachapp.local",
+  "officeHours": "Mon-Sat, 9:30 AM - 5:00 PM",
+  "officeAddress": "Meppadi Grama Panchayat Office, Wayanad"
+}
+
+### 3. [Admin] Register Worker
+POST {{baseUrl}}/api/v1/integration/workers
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "workerCode": "GA-MEP-014",
+  "displayName": "Sujatha K.",
+  "phone": "+91 9847000001",
+  "wardCode": "MEP-W04"
+}
+
+### 4. [Admin] Create Redemption Partners
+POST {{baseUrl}}/api/v1/integration/partners
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "code": "KSEB",
+  "name": "KSEB Electricity Bill",
+  "nameMl": "കെ.എസ്.ഇ.ബി വൈദ്യുതി ബിൽ",
+  "subtitle": "Apply discount on next bill",
+  "subtitleMl": "അടുത്ത ബില്ലിൽ കിഴിവ് നേടാം",
+  "iconKey": "bolt",
+  "category": "UTILITY",
+  "minTokens": 500,
+  "maxTokens": 10000,
+  "voucherValidityDays": 7,
+  "displayOrder": 1
+}
+
+### 5. [Admin] Create Supplyco Partner
+POST {{baseUrl}}/api/v1/integration/partners
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "code": "SUPPLYCO",
+  "name": "Supplyco Outlet",
+  "nameMl": "സപ്ലൈകോ ഔട്ട്ലെറ്റ്",
+  "subtitle": "Get voucher QR at checkout",
+  "subtitleMl": "ചെക്കൗട്ടിൽ വൗച്ചർ ക്യുആർ കാണിക്കാം",
+  "iconKey": "basket",
+  "category": "GROCERY",
+  "minTokens": 500,
+  "maxTokens": 10000,
+  "voucherValidityDays": 7,
+  "displayOrder": 2
+}
+
+### 6. [Admin] Verify Household & Assign Worker (replace PACH-HH-XXXXXXXX)
+PUT {{baseUrl}}/api/v1/integration/households/PACH-HH-XXXXXXXX/status
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "verified": true,
+  "monthlyFeePaid": true,
+  "assignedWorkerCode": "GA-MEP-014"
+}
+
+### 7. [Worker] Schedule Next Pickup
+POST {{baseUrl}}/api/v1/integration/worker/schedules
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "houseQrCode": "PACH-HH-XXXXXXXX",
+  "workerCode": "GA-MEP-014",
+  "scheduledDate": "2026-12-22",
+  "timeSlot": "9:00 AM - 1:00 PM"
+}
+
+### 8. [Worker] Submit Collected Pickup
+POST {{baseUrl}}/api/v1/integration/worker/pickups
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "houseQrCode": "PACH-HH-XXXXXXXX",
+  "workerCode": "GA-MEP-014",
+  "weightKg": 25.0,
+  "plasticWeightKg": 5.4,
+  "verificationSource": "SCALE_PHOTO",
+  "tokensAwarded": 2000,
+  "externalRefId": "PICKUP-20261222-001"
+}
+
+### 9. [Admin] Approve Pickup & Credit Tokens
+POST {{baseUrl}}/api/v1/integration/pickups/1/review
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "status": "APPROVED",
+  "reviewedBy": "ward-admin",
+  "reviewNote": "Verified from scale photo"
+}
+
+### 10. [Partner] Verify Voucher Backup Code
+POST {{baseUrl}}/api/v1/integration/partner/vouchers/verify
+Content-Type: application/json
+X-API-Key: {{apiKey}}
+
+{
+  "backupCode": "482917"
+}

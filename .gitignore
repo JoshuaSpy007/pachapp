@@ -1,0 +1,14 @@
+# Secrets & local environment config
+.env
+backend/.env
+
+# Local database & build outputs
+backend/data/
+backend/target/
+mobile/build/
+mobile/.dart_tool/
+
+# IDE files
+.idea/
+.vscode/
+*.iml

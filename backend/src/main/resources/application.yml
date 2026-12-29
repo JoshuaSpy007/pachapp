@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: pachapp-household-backend
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  config:
+    import: optional:file:./.env[.properties],optional:file:./backend/.env[.properties]
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+
+server:
+  port: ${PORT:8080}
+
+pachapp:
+  jwt:
+    # Override via PACHAPP_JWT_SECRET in production (min 32 bytes / 256 bits)
+    secret: ${PACHAPP_JWT_SECRET:pachapp-change-this-secret-key-in-production-2026-wayanad-green-army-module}
+    # 0 = stay logged in until user taps Logout (or set ms via PACHAPP_JWT_EXPIRATION_MS)
+    expiration-ms: ${PACHAPP_JWT_EXPIRATION_MS:0}
+  mail:
+    # Set MAIL_ENABLED=true with MAIL_HOST/MAIL_USERNAME/MAIL_PASSWORD (e.g. Gmail App Password, Brevo, Mailtrap)
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:no-reply@pachapp.local}
+    verify-base-url: ${PACHAPP_VERIFY_BASE_URL:http://localhost:8080}
+    token-expiry-hours: ${PACHAPP_VERIFY_TOKEN_HOURS:24}
+  integration:
+    # API key for service-to-service calls from Worker, Admin, Partner, and AI modules
+    api-key: ${PACHAPP_INTEGRATION_API_KEY:pachapp-dev-integration-key-change-me}
+  cors:
+    allowed-origins: ${PACHAPP_CORS_ORIGINS:*}
+  scheduler:
+    voucher-expiry-cron: ${PACHAPP_VOUCHER_EXPIRY_CRON:0 */15 * * * *}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.pachapp: INFO

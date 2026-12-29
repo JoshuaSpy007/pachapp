@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PACHAPP — Household Module Database Schema</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: #1C2920;
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.42;
+  }
+  .header {
+    border-bottom: 3px solid #1F6E2E;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .brand { font-size: 20px; font-weight: 800; color: #165222; letter-spacing: 0.4px; }
+  .subtitle { font-size: 12px; color: #5A6B5F; margin-top: 2px; }
+  .badge {
+    background: #E7F3E9;
+    color: #165222;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 14px;
+    font-size: 10px;
+  }
+  h2 {
+    color: #165222;
+    font-size: 13.5px;
+    margin: 16px 0 6px;
+    border-left: 4px solid #1F6E2E;
+    padding-left: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+    font-size: 10px;
+  }
+  th {
+    background: #1F6E2E;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 5px 7px;
+    font-weight: 600;
+  }
+  td {
+    border: 1px solid #DDE7DD;
+    padding: 4.5px 7px;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #F6FAF6; }
+  .mono { font-family: Consolas, "Courier New", monospace; font-size: 9.5px; }
+  .tbl-card {
+    border: 1px solid #DDE7DD;
+    border-radius: 8px;
+    margin-bottom: 9px;
+    padding: 7px 10px;
+    page-break-inside: avoid;
+    background: #FFFFFF;
+  }
+  .tbl-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #165222;
+    margin-bottom: 2px;
+  }
+  .tbl-desc {
+    color: #5A6B5F;
+    font-size: 9.8px;
+    margin-bottom: 4px;
+  }
+  .meta { font-size: 9.5px; margin-bottom: 3px; }
+  .meta strong { color: #1C2920; }
+  .pill {
+    display: inline-block;
+    background: #E7F3E9;
+    color: #165222;
+    padding: 1px 6px;
+    border-radius: 8px;
+    font-size: 8.5px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  .rel-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 14px;
+    background: #F3F7F3;
+    border: 1px solid #DDE7DD;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 9.8px;
+  }
+  .footer {
+    margin-top: 14px;
+    border-top: 1px solid #DDE7DD;
+    padding-top: 6px;
+    color: #849488;
+    font-size: 9px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="brand">🌿 PACHAPP — Database Schema</div>
+    <div class="subtitle">Household Module · Spring Boot 3.3.5 + Flyway Migrations (v1 &amp; v2)</div>
+  </div>
+  <div class="badge">13 Tables · Schema v2</div>
+</div>
+
+<h2>1. Database Connection Details</h2>
+<table>
+  <tr>
+    <th style="width:20%;">Environment</th>
+    <th style="width:22%;">Database Engine</th>
+    <th style="width:36%;">JDBC URL / Location</th>
+    <th style="width:22%;">Credentials &amp; UI</th>
+  </tr>
+  <tr>
+    <td><strong>Local (default)</strong></td>
+    <td>H2 File DB<br><span style="color:#5A6B5F;">(PostgreSQL mode)</span></td>
+    <td class="mono">jdbc:h2:file:./data/pachapp_db<br>File: backend/data/pachapp_db.mv.db</td>
+    <td>User: <span class="mono">sa</span><br>Password: <em>(empty)</em><br>UI: <span class="mono">/h2-console</span></td>
+  </tr>
+  <tr>
+    <td><strong>Team / Prod</strong><br><span class="mono">postgres</span> profile</td>
+    <td>PostgreSQL 16</td>
+    <td class="mono">jdbc:postgresql://&lt;DB_HOST&gt;:5432/pachapp</td>
+    <td>Default: <span class="mono">pachapp</span> / <span class="mono">pachapp_secret</span><br>Docker: <span class="mono">docker-compose.yml</span></td>
+  </tr>
+</table>
+
+<h2>2. Table Relationships</h2>
+<div class="rel-grid">
+  <div>• <strong>wards</strong> 1 → N <strong>households</strong></div>
+  <div>• <strong>households</strong> 1 → N <strong>pickup_schedules</strong></div>
+  <div>• <strong>wards</strong> 1 → N <strong>workers</strong></div>
+  <div>• <strong>workers</strong> 1 → N <strong>pickup_schedules</strong></div>
+  <div>• <strong>wards</strong> 1 → N <strong>support_tickets</strong></div>
+  <div>• <strong>households</strong> 1 → N <strong>pickup_records</strong></div>
+  <div>• <strong>users</strong> 1 → 1 <strong>households</strong></div>
+  <div>• <strong>pickup_schedules</strong> 1 → N <strong>pickup_records</strong></div>
+  <div>• <strong>users</strong> 1 → 0..1 <strong>workers</strong></div>
+  <div>• <strong>households</strong> 1 → N <strong>vouchers</strong></div>
+  <div>• <strong>users</strong> 1 → N <strong>email_verification_tokens</strong></div>
+  <div>• <strong>reward_partners</strong> 1 → N <strong>vouchers</strong></div>
+  <div>• <strong>workers</strong> 1 → N <strong>households</strong> (assigned)</div>
+  <div>• <strong>households</strong> 1 → N <strong>wallet_transactions</strong></div>
+  <div>• <strong>households</strong> 1 → N <strong>notifications</strong></div>
+  <div>• <strong>households</strong> 1 → N <strong>support_tickets</strong></div>
+</div>
+
+<h2>3. Table Reference (13 Tables)</h2>
+
+<div class="tbl-card">
+  <div class="tbl-title">1. app_config</div>
+  <div class="tbl-desc">Runtime operational settings (no hardcoded business constants).</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">config_key</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">config_value, description, updated_at</span></div>
+  <div class="meta"><strong>Defaults:</strong> <span class="mono">tokens_per_rupee=10, min_redeem_tokens=500, default_voucher_validity_days=7, default_voucher_tokens=1000, available_time_slots, reschedule_days_ahead</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">2. wards</div>
+  <div class="tbl-desc">Local body / ward definitions, 3-month plastic limit, monthly fee, and support contact info.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">code</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">name, local_body_name, district, plastic_limit_3m_kg (default 4.00), monthly_fee_amount (default 50.00), support_phone, support_email, office_hours, office_address, active, created_at, updated_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">3. users <span class="pill">Updated V2</span></div>
+  <div class="tbl-desc">Login credentials, role, language preference, and email verification state.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">email, phone</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">password_hash (BCrypt), full_name, role (HOUSEHOLD/WORKER/ADMIN/PARTNER), preferred_language (en/ml), active, email_verified, email_verified_at, created_at, updated_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">4. email_verification_tokens <span class="pill">Added V2</span></div>
+  <div class="tbl-desc">Single-use clickable verification links and 6-digit verification codes sent by email.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">token</span> · <strong>FK:</strong> <span class="mono">user_id → users.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">verification_code, expires_at, used_at, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">5. workers</div>
+  <div class="tbl-desc">Haritha Karma Sena / waste collection workers assigned to wards and households.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">worker_code</span> · <strong>FK:</strong> <span class="mono">user_id → users.id (nullable), ward_id → wards.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">display_name, phone, active, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">6. households</div>
+  <div class="tbl-desc">Core household profile, unique House QR code, verification/fee status, and token balance.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">user_id, house_qr_code (PACH-HH-XXXXXXXX)</span></div>
+  <div class="meta"><strong>FK:</strong> <span class="mono">user_id → users.id, ward_id → wards.id, assigned_worker_id → workers.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">house_number, locality, verified, monthly_fee_paid, fee_paid_until, token_balance, created_at, updated_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">7. pickup_schedules</div>
+  <div class="tbl-desc">Upcoming waste pickups shown on the Home card, plus household availability &amp; reschedule notes.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">external_ref_id</span> · <strong>FK:</strong> <span class="mono">household_id → households.id, worker_id → workers.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">scheduled_date, time_slot, availability_status (PENDING/AVAILABLE/RESCHEDULED/COMPLETED/CANCELLED), household_note, created_at, updated_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">8. pickup_records</div>
+  <div class="tbl-desc">Completed pickup logs powering Pickup History, 3-Month Plastic Usage chart, and high-plastic alert.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">external_ref_id</span> · <strong>FK:</strong> <span class="mono">household_id → households.id, worker_id → workers.id, schedule_id → pickup_schedules.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">pickup_date, summary_text, weight_kg, plastic_weight_kg, bottle_count, cover_count, verification_source (SCALE_PHOTO/MANUAL_COUNT/AI_VISION), photo_url, tokens_awarded, tokens_credited, status (PENDING_REVIEW/APPROVED/REJECTED), reviewed_by, reviewed_at, review_note, created_at, updated_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">9. reward_partners</div>
+  <div class="tbl-desc">Redemption outlets displayed in Reward Wallet (e.g., KSEB, Supplyco, Ration Shop).</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">code</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">name, name_ml, subtitle, subtitle_ml, icon_key, category, min_tokens, max_tokens, voucher_validity_days, active, display_order, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">10. vouchers</div>
+  <div class="tbl-desc">Issued discount vouchers with unique QR payload &amp; 6-digit backup code. Unused expired vouchers auto-refund.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>Unique:</strong> <span class="mono">voucher_code, backup_code</span> · <strong>FK:</strong> <span class="mono">household_id → households.id, partner_id → reward_partners.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">tokens_spent, discount_inr, status (ACTIVE/REDEEMED/EXPIRED/CANCELLED), expires_at, redeemed_at, redeemed_by_partner_ref, refunded_at, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">11. wallet_transactions</div>
+  <div class="tbl-desc">Audit ledger of every token credit, redemption debit, and expiry auto-refund.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>FK:</strong> <span class="mono">household_id → households.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">tx_type (CREDIT/DEBIT/REFUND), amount_tokens, balance_after, description, description_ml, reference_type, reference_id, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">12. notifications</div>
+  <div class="tbl-desc">Bilingual (English + Malayalam) household notifications and alerts.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>FK:</strong> <span class="mono">household_id → households.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">title, title_ml, message, message_ml, notif_type (PLASTIC_ALERT/PICKUP/REWARD/VOUCHER/SUPPORT/SYSTEM), is_read, created_at</span></div>
+</div>
+
+<div class="tbl-card">
+  <div class="tbl-title">13. support_tickets</div>
+  <div class="tbl-desc">Household support requests and grievances sent to the local body.</div>
+  <div class="meta"><strong>PK:</strong> <span class="mono">id</span> · <strong>FK:</strong> <span class="mono">household_id → households.id, ward_id → wards.id</span></div>
+  <div class="meta"><strong>Columns:</strong> <span class="mono">subject, message, status (OPEN/IN_PROGRESS/RESOLVED), resolution_note, created_at, updated_at</span></div>
+</div>
+
+<div class="footer">
+  Plus <strong>flyway_schema_history</strong> (auto-created by Flyway to track migrations V1 and V2).<br>
+  Migrations: backend/src/main/resources/db/migration/V1__init_schema.sql &amp; V2__email_verification.sql
+</div>
+
+</body>
+</html>
